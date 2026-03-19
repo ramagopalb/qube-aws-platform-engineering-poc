@@ -1,0 +1,17 @@
+# Testing framework
+pytest>=8.0.0
+pytest-cov>=4.1.0
+
+# Cloud SDK clients (for real implementation)
+# google-cloud-compute>=1.15.0
+# google-cloud-container>=2.35.0
+# google-cloud-bigquery>=3.15.0
+
+# Infrastructure as Code
+# python-terraform>=0.10.1
+
+# Kubernetes client (for real implementation)
+# kubernetes>=28.1.0
+
+# Monitoring (for real implementation)
+# prometheus-client>=0.19.0

@@ -1,0 +1,72 @@
+name: Deploy GCP Platform
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  terraform-validate:
+    name: Terraform Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.5.0
+      
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+        working-directory: ./terraform
+      
+      - name: Terraform Init
+        run: terraform init
+        working-directory: ./terraform
+      
+      - name: Terraform Validate
+        run: terraform validate
+        working-directory: ./terraform
+
+  security-validation:
+    name: Security Controls Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Run security validation tests
+        run: |
+          pip install pytest
+          pytest tests/test_security.py -v
+
+  kubernetes-validation:
+    name: Kubernetes Configuration Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Validate Kubernetes manifests
+        run: |
+          pip install pytest
+          pytest tests/test_kubernetes.py -v
+
+  deploy-platform:
+    name: Deploy Platform Infrastructure
+    runs-on: ubuntu-latest
+    needs: [terraform-validate, security-validation, kubernetes-validation]
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+      
+      - name: Terraform Apply (Plan Only for POC)
+        run: |
+          cd terraform
+          terraform init
+          terraform plan
+          echo "✓ Terraform plan completed successfully"
+          echo "Note: Actual apply would occur in real deployment"

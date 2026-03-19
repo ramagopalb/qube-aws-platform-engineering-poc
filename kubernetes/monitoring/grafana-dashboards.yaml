@@ -1,0 +1,26 @@
+# Grafana dashboard configuration for infrastructure visibility
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards
+data:
+  platform-overview.json: |
+    {
+      "dashboard": {
+        "title": "GCP Platform Overview",
+        "panels": [
+          {
+            "title": "GKE Cluster Health",
+            "targets": [{"expr": "up{job=\"kubernetes-nodes\"}"}]
+          },
+          {
+            "title": "Resource Utilization (CPU)",
+            "targets": [{"expr": "rate(container_cpu_usage_seconds_total[5m])"}]
+          },
+          {
+            "title": "Cost Monitoring (Daily Spend)",
+            "targets": [{"expr": "gcp_billing_cost_total"}]
+          }
+        ]
+      }
+    }
